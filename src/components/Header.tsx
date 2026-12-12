@@ -20,6 +20,10 @@ export default function Header({ children }: { children: ReactNode }) {
   const focusFirstLink = useRef(false);
   const [openPath, setOpenPath] = useState<string | null>(null);
   const expanded = openPath === path && visible;
+  const focusPanelLink = () => {
+    const links = panel.current?.querySelectorAll<HTMLAnchorElement>("nav a");
+    Array.from(links ?? []).find(link => link.getClientRects().length)?.focus({ preventScroll: true });
+  };
   const entryInView = () => {
     const rect = trigger.current?.getBoundingClientRect();
     return !!rect && rect.bottom > 0 && rect.top < window.innerHeight;
@@ -30,7 +34,7 @@ export default function Header({ children }: { children: ReactNode }) {
     // Wait for inert removal and the menu's visibility transition before focusing.
     focusTimer.current = window.setTimeout(() => {
       focusTimer.current = undefined;
-      if (entryVisible.current && entryInView()) panel.current?.querySelector<HTMLAnchorElement>("nav a")?.focus({ preventScroll: true });
+      if (document.activeElement === trigger.current && entryVisible.current && entryInView()) focusPanelLink();
     }, 250);
     return () => { window.clearTimeout(focusTimer.current); focusTimer.current = undefined; };
   }, [expanded]);
@@ -86,10 +90,9 @@ export default function Header({ children }: { children: ReactNode }) {
       if ((document.activeElement === node || panel.current?.contains(document.activeElement)) && document.activeElement instanceof HTMLElement) document.activeElement.blur();
     };
     // Read the current rectangle rather than stale observer entries after a fast scroll.
-    const observer = new IntersectionObserver(checkPosition);
+    const observer = new IntersectionObserver(checkPosition, { threshold: [0, .01] });
     observer.observe(node);
     const frame = window.requestAnimationFrame(checkPosition);
-    window.addEventListener("scroll", checkPosition, { passive: true });
     window.addEventListener("resize", checkPosition);
     window.addEventListener("pageshow", checkPosition);
     document.addEventListener("visibilitychange", checkPosition);
@@ -97,7 +100,6 @@ export default function Header({ children }: { children: ReactNode }) {
       observer.disconnect();
       window.cancelAnimationFrame(frame);
       window.clearTimeout(focusTimer.current);
-      window.removeEventListener("scroll", checkPosition);
       window.removeEventListener("resize", checkPosition);
       window.removeEventListener("pageshow", checkPosition);
       document.removeEventListener("visibilitychange", checkPosition);
@@ -130,21 +132,29 @@ export default function Header({ children }: { children: ReactNode }) {
   }, []);
   useEffect(() => {
     if (accountMenu.current) accountMenu.current.removeAttribute("open");
-    const controller = new AbortController();
+    let pending: AbortController | undefined;
     const refresh = async () => {
+      pending?.abort();
+      const controller = new AbortController();
+      pending = controller;
       try {
         const response = await fetch("/api/writing-session?profile=1", { cache: "no-store", signal: controller.signal });
         const session = await response.json();
+        if (controller.signal.aborted) return;
         setKind(response.ok && session.authenticated && (session.kind === "admin" || session.kind === "member") ? session.kind : null);
         setProfile(response.ok && session.authenticated ? session.profile ?? null : null);
       } catch { if (!controller.signal.aborted) { setKind(null); setProfile(null); } }
     };
-    const visible = () => { if (document.visibilityState === "visible") void refresh(); };
+    let frame = 0;
+    const visible = () => {
+      if (document.visibilityState !== "visible" || frame) return;
+      frame = window.requestAnimationFrame(() => { frame = 0; void refresh(); });
+    };
     void refresh();
-    window.addEventListener("focus", refresh);
+    window.addEventListener("focus", visible);
     window.addEventListener("murui-profile-updated", refresh);
     document.addEventListener("visibilitychange", visible);
-    return () => { controller.abort(); window.removeEventListener("focus", refresh); window.removeEventListener("murui-profile-updated", refresh); document.removeEventListener("visibilitychange", visible); };
+    return () => { pending?.abort(); window.cancelAnimationFrame(frame); window.removeEventListener("focus", visible); window.removeEventListener("murui-profile-updated", refresh); document.removeEventListener("visibilitychange", visible); };
   }, [path]);
   const logout = async () => {
     if ((path === "/write" || path === "/my-notes") && !window.confirm("退出前请确认已保存随笔。现在退出登录吗？")) return;
@@ -170,6 +180,14 @@ export default function Header({ children }: { children: ReactNode }) {
         if (entryVisible.current && entryInView()) trigger.current?.focus({ preventScroll: true });
       }
     }}>
+    <div className="site-route-menu">
+    {path === "/" && <div role="navigation" aria-label="首页捷径" className="mh-main-nav">
+      <Link href="/" aria-current="page">首页</Link>
+      <Link href="/notes">随笔</Link>
+      <Link href="/gallery">照片墙</Link>
+      <a href="#home-radio">电台</a>
+      <Link href="/#home-teyvat-map">提瓦特</Link>
+    </div>}
     <button ref={trigger} type="button" className="header-reveal" aria-label={expanded ? "收起导航" : "展开导航"}
       aria-expanded={expanded} aria-controls="site-navigation-panel"
       tabIndex={visible ? 0 : -1}
@@ -180,6 +198,7 @@ export default function Header({ children }: { children: ReactNode }) {
         if (!entryVisible.current || !entryInView()) return;
         window.clearTimeout(closeTimer.current);
         // Keyboard and touch toggle; a mouse click keeps the hover-open menu open.
+        if (event.detail === 0) focusFirstLink.current = !expanded;
         if (event.detail === 0 || pointerType.current === "touch" || !canHover()) setOpenPath(expanded ? null : path);
         else showNavigation();
       }}
@@ -189,18 +208,18 @@ export default function Header({ children }: { children: ReactNode }) {
           if (!entryVisible.current || !entryInView()) return;
           focusFirstLink.current = !expanded;
           showNavigation();
-          if (expanded) panel.current?.querySelector<HTMLAnchorElement>("nav a")?.focus({ preventScroll: true });
+          if (expanded) focusPanelLink();
         }
       }}>
       <span className="header-tab" aria-hidden="true"><span className="header-tab-handle" /></span>
     </button>
-    <KokomiWhisper key={path} autoOpen={path === "/"} onOpen={() => { window.clearTimeout(closeTimer.current); setOpenPath(null); if (accountMenu.current) accountMenu.current.removeAttribute("open"); }} />
+    </div>
     <div ref={panel} className="header-panel" id="site-navigation-panel" inert={!expanded}
       onPointerEnter={event => enterNavigation(event.pointerType)}
       onPointerLeave={event => leaveNavigation(event.pointerType)}>
     <div className="header-inner wrap">
 
-    <nav aria-label="主导航">{[{href:"/", label:"首页"}, {href:"/notes", label:"沐瑞の生活随笔"}, {href:"/gallery", label:"照片墙"}, {href:"/megumin", label:"惠惠"}, {href:"/#home-teyvat-map", label:"提瓦特"}, {href:"/archive", label:"归档"}, {href:"/about", label:"关于"}, {href:kind === "admin" ? "/write?view=posts" : "/my-notes", label:kind === "member" ? "时间切片" : "我的随笔"}].map(n => <Link key={n.href} href={n.href} className={path === n.href.split("?")[0] ? "active" : ""} aria-current={path === n.href.split("?")[0] ? "page" : undefined}>{n.label}</Link>)}</nav>
+    <nav aria-label="主导航">{[{href:"/", label:"首页"}, {href:"/notes", label:"沐瑞の生活随笔"}, {href:"/gallery", label:"照片墙"}, {href:"/megumin", label:"惠惠"}, {href:"/#home-teyvat-map", label:"提瓦特"}, {href:"/archive", label:"归档"}, {href:"/about", label:"关于"}, {href:kind === "admin" ? "/write?view=posts" : "/my-notes", label:kind === "member" ? "时间切片" : "我的随笔"}].map(n => <Link key={n.href} href={n.href} data-duplicate={path === "/" && ["/","/notes","/gallery","/#home-teyvat-map"].includes(n.href) ? "" : undefined} className={path === n.href.split("?")[0] ? "active" : ""} aria-current={path === n.href.split("?")[0] ? "page" : undefined}>{n.label}</Link>)}</nav>
     <div className="header-account">
       <KeepsakeButton panel="search" className="mk-entry mk-search-entry">⌕ 小窝寻物盒</KeepsakeButton>
       {kind ? <details className="header-account-menu" ref={accountMenu} onKeyDown={event => {
@@ -233,5 +252,6 @@ export default function Header({ children }: { children: ReactNode }) {
   </div>
     {children}
     </div>
+    <KokomiWhisper key={path} autoOpen={path === "/"} onOpen={() => { window.clearTimeout(closeTimer.current); setOpenPath(null); if (accountMenu.current) accountMenu.current.removeAttribute("open"); }} />
   </header>;
 }

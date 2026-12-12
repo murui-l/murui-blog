@@ -27,8 +27,8 @@ const fadeMs = 500;
 type Bubble = { index: number; serial: number; leaving: boolean };
 
 export default function KokomiWhisper({ onOpen, autoOpen = false }: { onOpen?: () => void; autoOpen?: boolean }) {
-  const [bubble, setBubble] = useState<Bubble | null>(autoOpen ? { index: 0, serial: 0, leaving: false } : null);
-  const last = useRef(autoOpen ? 0 : -1);
+  const [bubble, setBubble] = useState<Bubble | null>(null);
+  const last = useRef(-1);
   const sequence = useRef(0);
   const restartCycle = useRef<(() => void) | null>(null);
   const cloud = useRef<HTMLButtonElement>(null);
@@ -81,9 +81,7 @@ export default function KokomiWhisper({ onOpen, autoOpen = false }: { onOpen?: (
       }, repeatMs);
     };
     restartCycle.current = resume;
-    if (!document.hidden) repeatTimer = setInterval(() => {
-      if (!document.hidden && !document.querySelector("dialog[open]")) nextLine();
-    }, repeatMs);
+    resume();
     document.addEventListener("visibilitychange", resume);
     return () => { clearInterval(repeatTimer); restartCycle.current = null; document.removeEventListener("visibilitychange", resume); };
   }, [autoOpen, nextLine]);
@@ -91,10 +89,15 @@ export default function KokomiWhisper({ onOpen, autoOpen = false }: { onOpen?: (
   useEffect(() => {
     if (!open) return;
     const hidden = () => { if (document.hidden) setBubble(null); };
-    const escape = (event: KeyboardEvent) => { if (event.key === "Escape" && !event.defaultPrevented && !document.querySelector("dialog[open]")) { event.preventDefault(); close(); } };
+    const escape = (event: KeyboardEvent) => {
+      if (event.key !== "Escape" || event.defaultPrevented || document.querySelector("dialog[open]")) return;
+      // Global dismissal must not move focus away from another control.
+      event.preventDefault();
+      dissolve();
+    };
     document.addEventListener("visibilitychange", hidden); document.addEventListener("keydown", escape);
     return () => { document.removeEventListener("visibilitychange", hidden); document.removeEventListener("keydown", escape); };
-  }, [open, close]);
+  }, [open, dissolve]);
   return <div className="header-mascot kokomi-whisper" onKeyDown={event => {
     if (event.key === "Escape" && open) { event.preventDefault(); event.stopPropagation(); close(); }
   }}>

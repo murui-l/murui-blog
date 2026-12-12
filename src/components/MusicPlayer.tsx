@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import type { CSSProperties } from "react";
 import { formatMusicTime } from "@/lib/music";
@@ -64,8 +64,8 @@ export default function MusicPlayer() {
   const expandRef = useRef<HTMLButtonElement>(null);
   const player = useMusicPlayer();
   const { tracks, index, playing, loading, elapsed, duration, error, cloudMessage } = player;
-  const [expanded, setExpanded] = useState(true);
-  const travelPanel = useRef({ active: false, expanded: true });
+  const [expanded, setExpanded] = useState(pathname !== "/");
+  const travelPanel = useRef({ active: false, expanded: pathname !== "/" });
   const [showPlaylist, setShowPlaylist] = useState(false);
   const [qqMode, setQqMode] = useState(false);
   const [query, setQuery] = useState("");
@@ -81,14 +81,23 @@ export default function MusicPlayer() {
     return () => cancelAnimationFrame(frame);
   }, [pathname, expanded]);
   const progress = duration > 0 ? Math.min(100, elapsed / duration * 100) : 0;
-  const qqSongs = qqPlaylist.tracks.filter(song => `${song.title} ${song.artist}`.toLowerCase().includes(query.trim().toLowerCase()));
+  const qqSongs = useMemo(() => {
+    const term = query.trim().toLowerCase();
+    if (!expanded || !qqMode || !term) return qqPlaylist.tracks;
+    return qqPlaylist.tracks.filter(song => `${song.title} ${song.artist}`.toLowerCase().includes(term));
+  }, [expanded, qqMode, query]);
 
   useEffect(() => {
     const element = audioRef.current;
     if (element) return attachMusicAudio(element);
   }, []);
 
-  return <section className={`music-player${expanded ? " music-expanded" : " music-minimized"}`} aria-label="小窝音乐播放器" onKeyDown={event => { if (event.key === "Escape" && expanded) { setExpanded(false); expandRef.current?.focus(); } }}>
+  return <section className={`music-player${expanded ? " music-expanded" : " music-minimized"}`} aria-label="小窝音乐播放器" onKeyDown={event => {
+    if (event.key !== "Escape" || !expanded || event.defaultPrevented) return;
+    event.preventDefault();
+    setExpanded(false);
+    expandRef.current?.focus({ preventScroll: true });
+  }}>
     <audio ref={audioRef} preload="none" />
     <div className="music-top">
       <span className={`music-record${playing ? " music-record-playing" : ""}`} aria-hidden="true"><span>♪</span></span>
@@ -99,7 +108,7 @@ export default function MusicPlayer() {
     <div className="music-mini-progress" aria-hidden="true"><span style={{ width: `${progress}%` }} /></div>
     <div id="music-floating-details" className="music-details" hidden={!expanded}>
       <div className="music-source-tabs" role="group" aria-label="选择音乐来源"><button onClick={() => setQqMode(false)} aria-pressed={!qqMode}>小窝电台</button><button onClick={() => setQqMode(true)} aria-pressed={qqMode}>QQ 原歌单</button></div>
-      {qqMode ? <div className="music-qq-panel">
+      {expanded && (qqMode ? <div className="music-qq-panel">
         <p className="music-qq-note">QQ 原歌单 · {qqPlaylist.tracks.length} 首外部链接<br />点一首歌，去 QQ 音乐听听 <span aria-hidden="true">↗</span></p>
         <label className="music-qq-search"><span>找歌</span><input type="search" placeholder="歌名 / 歌手" value={query} onChange={event => { setQuery(event.target.value); setVisibleSongs(20); }} /></label>
         <span className="music-qq-count">{query.trim() ? `找到 ${qqSongs.length} 首` : `收藏了 ${qqSongs.length} 首歌`}</span>
@@ -114,7 +123,9 @@ export default function MusicPlayer() {
           <button type="button" className="music-icon-button music-queue-toggle" onClick={() => setShowPlaylist(value => !value)} aria-label={showPlaylist ? "收起电台播放列表" : "打开电台播放列表，调整顺序"} title="播放列表与排序" aria-expanded={showPlaylist} aria-controls="music-floating-playlist"><PlayerIcon name="list" /></button>
         </div>
         <MusicVolume />
-        <MusicPlaylist id="music-floating-playlist" hidden={!showPlaylist} />
+      </>)}
+      <MusicPlaylist id="music-floating-playlist" hidden={!expanded || qqMode || !showPlaylist} />
+      {expanded && !qqMode && <>
         <MusicCredit />
         {cloudMessage && <p className="music-cloud-message">{cloudMessage}</p>}
       </>}

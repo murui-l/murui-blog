@@ -42,6 +42,11 @@ export default function HomeFooter({ gallery, year }: { gallery: GallerySnapshot
 
   return <footer ref={footer} className="home-footer" aria-label="小窝页脚">
     <div className="home-footer__inner">
+      <a className="home-footer__up" aria-label="返回首页顶部" href="#home-cover">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden="true">
+          <path d="m4 14 8-9 8 9M8 19l4-5 4 5" />
+        </svg>
+      </a>
       <div className="home-footer__columns">
         <FooterQuote />
 

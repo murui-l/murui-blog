@@ -1,8 +1,8 @@
 export const homeProfile = {
   id: "Murui",
   terminal: "murui@home:~$",
-  subtitle: "照片收藏 / 音乐 / 生活随笔",
-  typingLines: ["照片收藏 / 音乐 / 生活随笔", "把喜欢的事，放进每一天", "你好呀，欢迎来到 Murui 的小窝"],
+  subtitle: "把喜欢的事，放进每一天。",
+  typingLines: ["把喜欢的事，放进每一天。", "听一首歌，等一场海风。", "你好呀，欢迎来到 Murui 的小窝。"],
   nameLines: ["Murui", "沐瑞"],
   moods: [
     { emoji: "🌷", name: "温柔", text: "给今天留一点柔软，也给自己留一点时间。" },

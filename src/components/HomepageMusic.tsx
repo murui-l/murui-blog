@@ -21,7 +21,11 @@ export default function HomepageMusic() {
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
     let inView = false;
     const synchronize = () => setJadeAwake(inView && !document.hidden && !motion.matches);
-    const observer = new IntersectionObserver(entries => { inView = entries.some(entry => entry.isIntersecting); synchronize(); });
+    const observer = new IntersectionObserver(([entry]) => {
+      inView = entry.isIntersecting;
+      element.toggleAttribute("data-on-screen", inView);
+      synchronize();
+    });
     observer.observe(element);
     motion.addEventListener("change", synchronize);
     document.addEventListener("visibilitychange", synchronize);

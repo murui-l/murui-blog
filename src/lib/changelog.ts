@@ -10,6 +10,14 @@ export type SiteChange = {
 // verified against the local handoff notes. Add an entry with each site release.
 export const siteChanges: SiteChange[] = [
   {
+    date: "2026-12-12", title: "从小窝出发，去提瓦特", kind: "更新",
+    items: [
+      "首页添了三张可以切换的封面。打开旅行者名片，就能看到在这台设备上点亮的足迹。",
+      "地图旁添了目的地罗盘，可以直接前往九处风景。照片轮播也能随时停下，慢慢看喜欢的那一张。",
+    ],
+    link: { href: "/#home-teyvat-map", label: "前往提瓦特" },
+  },
+  {
     date: "2026-11-05", title: "手机上的五颗小喜欢", kind: "更新",
     items: ["手机端只留下海星、心海、民谣、刺绣和天使各一颗兴趣星星，减少下落和消散前后的渲染负担；电脑端保留原来的21颗。"],
   },

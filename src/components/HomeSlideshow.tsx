@@ -1,9 +1,10 @@
 "use client";
 import Link from "next/link";
 import { getImageProps } from "next/image";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import type { GalleryImage, GallerySnapshot } from "@/lib/gallery-types";
 import Icon from "./Icon";
+import useHomeRotation from "./useHomeRotation";
 import PhotoTilt from "./PhotoTilt";
 import SoftImage from "./SoftImage";
 import { publicImageSource } from "@/lib/public-image";
@@ -12,7 +13,6 @@ const PHOTO_SIZES = "(max-width: 640px) 88vw, (max-width: 960px) 80vw, 640px";
 
 function SlideImage({ image, onError }: { image: GalleryImage; onError: () => void }) {
   const [displayed, setDisplayed] = useState<{ image: GalleryImage; outgoing: GalleryImage | null }>({ image, outgoing: null });
-  const [firstImage] = useState(image.id);
 
   useEffect(() => {
     if (image.id === displayed.image.id && image.src === displayed.image.src) return;
@@ -52,21 +52,24 @@ function SlideImage({ image, onError }: { image: GalleryImage; onError: () => vo
     </div>}
     <Link key={displayed.image.id} href={`/gallery?album=${encodeURIComponent(displayed.image.categoryId)}&image=${encodeURIComponent(displayed.image.id)}`} className={`hb-slide-link${displayed.outgoing ? " hb-slide-incoming" : ""}`} aria-label="在相册中放大查看当前图片">
       <PhotoTilt width={displayed.image.width} height={displayed.image.height}>
-        <SoftImage src={displayed.image.src} alt={displayed.image.alt || "收藏图片"} width={displayed.image.width} height={displayed.image.height} sizes={PHOTO_SIZES} className="hb-slide-image" priority={displayed.image.id === firstImage} fade={!displayed.outgoing} retry={false} onError={onError} />
+        <SoftImage src={displayed.image.src} alt={displayed.image.alt || "收藏图片"} width={displayed.image.width} height={displayed.image.height} sizes={PHOTO_SIZES} className="hb-slide-image" fade={!displayed.outgoing} retry={false} onError={onError} />
       </PhotoTilt>
     </Link>
   </>;
 }
 
-export default function HomeSlideshow({ initialImages }: { initialImages: GalleryImage[] }) {
+export default function HomeSlideshow({ initialImages, children }: { initialImages: GalleryImage[]; children: ReactNode }) {
+  const { region, visible } = useHomeRotation();
   const [images, setImages] = useState(initialImages);
   const [currentId, setCurrentId] = useState(initialImages[0]?.id ?? "");
   const [paused, setPaused] = useState(false);
-  const [interacting, setInteracting] = useState(false);
+  const [manualPause, setManualPause] = useState(false);
+  const [hovering, setHovering] = useState(false);
+  const [focused, setFocused] = useState(false);
   const [failedIds, setFailedIds] = useState<string[]>([]);
   const bag = useRef<string[]>([]);
-  const current = images.find(image => image.id === currentId) ?? images[0];
-  const available = images.filter(image => !failedIds.includes(image.id));
+  const available = useMemo(() => images.filter(image => !failedIds.includes(image.id)), [images, failedIds]);
+  const current = available.find(image => image.id === currentId) ?? available[0];
   const next = useCallback(() => {
     const validIds = new Set(available.map(image => image.id));
     bag.current = bag.current.filter(id => validIds.has(id) && id !== currentId);
@@ -90,12 +93,11 @@ export default function HomeSlideshow({ initialImages }: { initialImages: Galler
     const media = window.matchMedia("(prefers-reduced-motion: reduce)");
     const frame = requestAnimationFrame(() => {
       setPaused(media.matches);
-      if (initialImages.length) setCurrentId(initialImages[Math.floor(Math.random() * initialImages.length)].id);
     });
-    const reduceMotion = () => { if (media.matches) setPaused(true); };
+    const reduceMotion = () => setPaused(media.matches);
     media.addEventListener("change", reduceMotion);
     return () => { cancelAnimationFrame(frame); media.removeEventListener("change", reduceMotion); };
-  }, [initialImages]);
+  }, []);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -113,14 +115,34 @@ export default function HomeSlideshow({ initialImages }: { initialImages: Galler
   }, []);
 
   useEffect(() => {
-    if (paused || interacting || available.length < 2) return;
-    const timer = window.setInterval(() => { if (!document.hidden) next(); }, 7000);
+    if (!visible || paused || manualPause || hovering || focused || available.length < 2) return;
+    const timer = window.setInterval(next, 7000);
     return () => window.clearInterval(timer);
-  }, [paused, interacting, available.length, next]);
+  }, [visible, paused, manualPause, hovering, focused, available.length, next]);
 
-  return <section className="hb-slideshow" aria-label="收藏图片随机轮播" onMouseEnter={() => setInteracting(true)} onMouseLeave={() => setInteracting(false)} onFocus={() => setInteracting(true)} onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) setInteracting(false); }}>
+  return <section ref={region} className="hb-slideshow" aria-label="收藏图片随机轮播"
+    onPointerEnter={event => { if (event.pointerType === "mouse") setHovering(true); }}
+    onPointerLeave={() => setHovering(false)}
+    onFocus={event => setFocused(event.target.matches(":focus-visible"))}
+    onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false); }}>
     <div className="hb-slide-frame">
       {current && available.length ? <SlideImage image={current} onError={imageFailed} /> : <Link href="/gallery" className="hb-slide-empty"><Icon name="image" size={40} /><span>{images.length ? "图片暂时无法加载" : "去相册添加第一张照片"}</span></Link>}
+    </div>
+    <div className="ms-photo-meta">
+      {children}
+      {available.length > 1 && <div className="hb-photo-controls">
+      {!paused && <button type="button" onClick={() => setManualPause(value => !value)}
+        aria-label={manualPause ? "继续轮播照片" : "暂停轮播照片"}>
+        <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor">
+          <path d={manualPause ? "M6 3 21 12 6 21Z" : "M5 4h5v16H5zm9 0h5v16h-5z"}/>
+        </svg>
+      </button>}
+      <button type="button" onClick={next} aria-label="随机换一张照片">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M3 6h3c5 0 7 12 12 12h3m-3-3 3 3-3 3M3 18h3c5 0 7-12 12-12h3m-3-3 3 3-3 3"/>
+        </svg>
+      </button>
+      </div>}
     </div>
   </section>;
 }

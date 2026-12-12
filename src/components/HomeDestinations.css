@@ -1,0 +1,99 @@
+.home-windows {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(12px, 1.7vw, 24px);
+}
+
+.home-window {
+  --rim: 8px;
+  --arch: 50% 50% 10px 10px / 29% 29% 10px 10px;
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  align-items: end;
+  min-height: clamp(300px, 27vw, 360px);
+  overflow: hidden;
+  border-radius: var(--arch);
+  background: #16344b;
+  box-shadow: 0 10px 24px #112d4729, 0 0 0 1px #fff1c2;
+  text-decoration: none;
+}
+
+.home-window img {
+  object-fit: cover;
+  z-index: -2;
+}
+
+.home-window::before,
+.home-window::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+}
+
+.home-window::before {
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(180deg, #071d361a, transparent 24%, #081e3426 44%, #09223cd9 74%, #0b273d 100%);
+}
+
+.home-window::after {
+  inset: var(--rim);
+  border-radius: var(--arch);
+  border: 1px solid #ffe6a999;
+}
+
+.home-window__caption {
+  padding: 0 12px clamp(25px, 2.6vw, 36px);
+  color: #fff9e8;
+  text-align: center;
+  text-shadow: 0 2px 5px #031426;
+  font: 600 clamp(20px, 1.9vw, 26px)/1.45 var(--serif);
+  letter-spacing: .09em;
+  text-wrap: balance;
+}
+
+.home-window__caption svg {
+  display: block;
+  width: min(50%, 120px);
+  margin: 0 auto 9px;
+  color: #ffe2a3;
+}
+
+.home-window__caption small {
+  display: block;
+  margin-top: 7px;
+  color: #e5edf5;
+  font: 400 13px/1.5 sans-serif;
+  letter-spacing: .04em;
+}
+
+.home-window__caption small span { white-space: nowrap; }
+.home-window:is(:hover, :focus-visible)::after { border-color: #fff1be; }
+.home-window:focus-visible { outline: 3px solid #204967; outline-offset: 4px; }
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .home-window img { transition: transform .55s ease; }
+  .home-window:is(:hover, :focus-visible) img { transform: scale(1.045); }
+}
+
+@media (max-width: 1099px) {
+  .home-windows { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .home-window { min-height: clamp(196px, 55vw, 350px); }
+}
+
+@media (max-width: 560px) {
+  .home-windows { gap: 10px; }
+  .home-window { --rim: 5px; }
+  .home-window__caption {
+    padding: 0 8px 18px;
+    font-size: clamp(16px, 4.7vw, 20px);
+    letter-spacing: .045em;
+  }
+  .home-window__caption svg { margin-bottom: 5px; width: 74px; }
+  .home-window__caption small {
+    margin-top: 4px;
+    font-size: clamp(11px, 3vw, 13px);
+    letter-spacing: normal;
+  }
+}

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { memo, useEffect, useRef, useState } from "react";
 import { musicActions, useMusicPlayer } from "@/lib/music-player-store";
 import "./MusicPlaylist.css";
 
@@ -9,8 +9,26 @@ function OrderIcon({ direction }: { direction: "up" | "down" }) {
 }
 
 export default function MusicPlaylist({ id, hidden = false }: { id: string; hidden?: boolean }) {
+  // Keep the aria-controls target, but don't subscribe or mount rows while closed.
+  if (hidden) return <section id={id} className="music-queue" hidden><h3 id={`${id}-title`}>电台播放列表</h3></section>;
+  return <OpenPlaylist id={id} />;
+}
+
+function OpenPlaylist({ id }: { id: string }) {
   const { tracks, index, catalogLoaded, orderLoaded, orderEditable, orderDirty, orderSaving, orderConflict, orderMessage, localOrderAvailable } = useMusicPlayer();
   const adjustable = orderLoaded && orderEditable && catalogLoaded && !orderSaving && !orderConflict;
+  // The audio clock changes several times a second. Pass only queue fields.
+  return <PlaylistView id={id} tracks={tracks} index={index} adjustable={adjustable}
+    orderEditable={orderEditable} orderDirty={orderDirty} orderSaving={orderSaving}
+    orderConflict={orderConflict} orderMessage={orderMessage} localOrderAvailable={localOrderAvailable} />;
+}
+
+type PlaylistProps = { id: string; adjustable: boolean } & Pick<ReturnType<typeof useMusicPlayer>,
+  "tracks" | "index" | "orderEditable" | "orderDirty" | "orderSaving" | "orderConflict" | "orderMessage" | "localOrderAvailable">;
+
+const PlaylistView = memo(function PlaylistView({
+  id, tracks, index, adjustable, orderEditable, orderDirty, orderSaving, orderConflict, orderMessage, localOrderAvailable,
+}: PlaylistProps) {
   const [announcement, setAnnouncement] = useState("");
   const [draggedId, setDraggedId] = useState<string | null>(null);
   const [dropTargetId, setDropTargetId] = useState<string | null>(null);
@@ -41,7 +59,7 @@ export default function MusicPlaylist({ id, hidden = false }: { id: string; hidd
     setDropTargetId(null);
   }
 
-  return <section id={id} className="music-queue" hidden={hidden} aria-labelledby={`${id}-title`}>
+  return <section id={id} className="music-queue" aria-labelledby={`${id}-title`}>
     <div className="music-queue-heading">
       <h3 id={`${id}-title`}>电台播放列表 <span>{tracks.length} 首</span></h3>
       {orderEditable && <button type="button" className="music-queue-reset" onClick={() => { if (musicActions.resetOrder()) setAnnouncement("已恢复默认顺序，保存后全站生效。"); }} disabled={!adjustable || tracks.length < 2}>恢复默认</button>}
@@ -75,4 +93,4 @@ export default function MusicPlaylist({ id, hidden = false }: { id: string; hidd
     <p className="music-queue-saved">随机或循环模式仅影响自己的播放</p>
     <span className="music-queue-announcement" role="status" aria-live="polite">{announcement}</span>
   </section>;
-}
+});

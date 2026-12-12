@@ -1,52 +1,18 @@
-/* One content rail for the journal, collection and transparent map.
+/* One content rail for the collection and transparent map.
    Scoped to the homepage so client navigation cannot restyle country pages. */
 .home-scrapbook.home-composed {
   --home-rail: 1240px;
   --home-gutter: 64px;
   --home-section-gap: clamp(48px, 6vw, 80px);
 }
-.home-scrapbook.home-composed :is(.ms-wrap, .ml-journal) {
+.home-scrapbook.home-composed .ms-wrap {
   width: min(var(--home-rail), calc(100% - var(--home-gutter)));
   max-width: var(--home-rail);
   margin-inline: auto;
 }
 
-/* The illustration accompanies the spread instead of competing with it. */
-.home-scrapbook.home-composed .ml-journal {
-  grid-template-columns: minmax(0, 1fr) 250px;
-  gap: 30px;
-  padding-block: 64px 0;
-  align-items: center;
-}
-.home-scrapbook.home-composed .ml-journal-paper { padding: 36px 34px 22px; }
-.home-scrapbook.home-composed .ml-journal-paper::before { inset: 12px; }
-.home-scrapbook.home-composed .ml-journal-illustration { width: 100%; justify-self: center; }
-.home-scrapbook.home-composed .ml-journal .ml-heading-row { gap: 20px; padding-bottom: 25px; }
-.home-scrapbook.home-composed .ml-journal .ml-heading { min-width: 0; }
-.home-scrapbook.home-composed .ml-journal .ml-heading h2 { font-size: 43px; flex-wrap: wrap; }
-.home-scrapbook.home-composed .ml-journal .ml-eyebrow { font-size: 9px; letter-spacing: .12em; }
-.home-scrapbook.home-composed .ml-journal .ml-description { font-size: 15px; }
-.home-scrapbook.home-composed .ml-journal .ml-clock-card,
-body[data-home-palette] .home-scrapbook.home-composed .ml-journal .ml-clock-card {
-  flex-basis: 195px; padding-left: 20px; transform: none;
-}
-.home-scrapbook.home-composed .ml-journal .ml-clock-time { font-size: 27px; }
-.home-scrapbook.home-composed .ml-journal .ml-daily-grid { gap: 32px; margin-top: 30px; }
-.home-scrapbook.home-composed .ml-journal .ml-interests { padding-top: 0; }
-.home-scrapbook.home-composed .ml-journal .ml-interests>.corner-sticker-top-left { width: 48px; height: 48px; left: -22px; top: -25px; }
-.home-scrapbook.home-composed .ml-journal .ml-interest-note { font-size: 17px; margin-top: 18px; }
-.home-scrapbook.home-composed .ml-journal .ml-mood,
-body[data-home-palette] .home-scrapbook.home-composed .ml-journal .ml-mood {
-  margin-top: 0; padding: 28px 20px; transform: rotate(.5deg);
-}
-.home-scrapbook.home-composed .ml-journal .ml-mood-margin { margin-bottom: 18px; }
-.home-scrapbook.home-composed .ml-journal .ml-mood .ml-interests-heading { font-size: 20px; }
-.home-scrapbook.home-composed .ml-journal .ml-mood-postscript { margin-top: 25px; font-size: 14px; }
-.home-scrapbook.home-composed .ml-journal .ml-mood>.corner-sticker-bottom-right { width: 48px; height: 48px; right: -15px; bottom: -17px; }
-.home-scrapbook.home-composed .ml-journal-footer { margin-top: 24px; }
-
-/* Three independent surfaces: framed photos, glass radio and bare lyrics. */
-.home-scrapbook.home-composed .ms-collection { margin-top: var(--home-section-gap); }
+/* Independent transparent photo, radio and lyric columns. */
+.home-scrapbook.home-composed .ms-collection { padding-top: var(--home-section-gap); margin-top: 0; }
 .home-scrapbook.home-composed .ms-section-heading { margin-bottom: 25px; }
 .home-scrapbook.home-composed .ms-section-heading h2 { font-size: clamp(25px, 2.8vw, 34px); }
 .home-scrapbook.home-composed .ms-media-grid {
@@ -54,22 +20,22 @@ body[data-home-palette] .home-scrapbook.home-composed .ml-journal .ml-mood {
   align-items: start; gap: 28px; padding: 0; border: 0; border-radius: 0;
   background: none; box-shadow: none;
 }
-.home-scrapbook.home-composed .ms-photo { display: grid; grid-template-rows: minmax(360px, 1fr) auto; min-width: 0; }
+.home-scrapbook.home-composed .ms-photo { min-width: 0; }
 .home-scrapbook.home-composed .ms-photo .hb-slideshow {
-  position: relative; height: 390px; min-height: 360px; border-radius: 12px;
+  position: relative; height: auto; border-radius: 12px;
   background: transparent; border: 0; box-shadow: none;
   backdrop-filter: none; -webkit-backdrop-filter: none;
 }
-.home-scrapbook.home-composed .ms-photo .hb-slide-frame { position: absolute; inset: 0; height: 100%; }
+.home-scrapbook.home-composed .ms-photo .hb-slide-frame { position: relative; height: 340px; }
 .home-scrapbook.home-composed .ms-photo .home-photo-tilt__surface { padding: 7px; border-radius: 12px; background: #fffdf9; box-shadow: 0 5px 20px #54566821; }
 .home-scrapbook.home-composed .ms-photo .hb-slide-image { border-radius: 6px; }
-.home-scrapbook.home-composed .ms-photo-meta { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 4px 12px; padding-top: 12px; }
+.home-scrapbook.home-composed .ms-photo-meta { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 2px 8px; padding-top: 0; }
 .home-scrapbook.home-composed .ms-photo-meta>a,
 .home-scrapbook.home-composed .ms-photo-meta .mk-entry,
 body[data-home-palette] .home-scrapbook.home-composed .ms-photo-meta .mk-entry {
   display: inline-flex; align-items: center; gap: 6px; min-height: 44px;
   border: 0; padding: 3px 0; border-radius: 0; background: transparent;
-  box-shadow: none; color: #586279; font-size: 11px; text-decoration: none;
+  box-shadow: none; color: #324456; font-size: 13px; text-decoration: none;
   text-shadow: 0 1px 5px #fff;
 }
 .home-scrapbook.home-composed .ms-photo-meta :is(a,button):hover { color: #865573; }
@@ -77,7 +43,7 @@ body[data-home-palette] .home-scrapbook.home-composed .ms-photo-meta .mk-entry {
 .home-scrapbook.home-composed .ms-radio { padding: 0; border: 0; }
 .home-scrapbook.home-composed .ms-radio .ms-paper-label {
   position: absolute; left: 22px; top: 17px; margin: 0; padding: 0; border: 0;
-  background: transparent; transform: none; font-size: 9px; letter-spacing: .09em;
+  background: transparent; transform: none; font-size: 11px; letter-spacing: .1em;
 }
 .home-scrapbook.home-composed .ms-radio .homepage-music,
 body[data-home-palette] .home-scrapbook.home-composed .ms-radio .homepage-music {
@@ -88,10 +54,10 @@ body[data-home-palette] .home-scrapbook.home-composed .ms-radio .homepage-music 
   text-shadow: 0 1px 2px #ffffffe0, 0 0 8px #ffffffa6;
 }
 /* Small labels stay legible over both pale and darker background photos. */
-.home-scrapbook.home-composed .ms-radio .homepage-music :is(.hm-track-text>span:last-child, .hm-qq-link, .music-seek>div, .hm-track-count, .music-credit, .music-volume>span) { color: #5c5871; }
-.home-scrapbook.home-composed .ms-radio .ms-paper-label { color: #735c75; text-shadow: 0 1px 2px #ffffffe0, 0 0 8px #ffffffa6; }
+.home-scrapbook.home-composed .ms-radio .homepage-music :is(.hm-track-text>span:last-child, .hm-qq-link, .music-seek>div, .hm-track-count, .music-credit, .music-volume>span) { color: #414861; font-size: 12px; }
+.home-scrapbook.home-composed .ms-radio .ms-paper-label { color: #425876; text-shadow: 0 1px 2px #ffffffe0, 0 0 8px #ffffffa6; }
 .home-scrapbook.home-composed .ms-radio .hm-track { flex-wrap: wrap; gap: 8px 10px; margin-bottom: 17px; }
-.home-scrapbook.home-composed .ms-radio .hm-track-text>strong { white-space: normal; overflow-wrap: anywhere; font-size: 15px; line-height: 1.5; }
+.home-scrapbook.home-composed .ms-radio .hm-track-text>strong { white-space: normal; overflow-wrap: anywhere; font-size: 17px; line-height: 1.5; }
 .home-scrapbook.home-composed .ms-radio .hm-track-text { flex-basis: calc(100% - 72px); }
 .home-scrapbook.home-composed .ms-radio .hm-cover { width: 52px; height: 52px; flex-basis: 52px; }
 .home-scrapbook.home-composed .ms-radio .hm-qq-link { margin-left: auto; }
@@ -107,29 +73,12 @@ body[data-home-palette] .home-scrapbook.home-composed .ms-radio .homepage-music 
 .home-scrapbook.home-composed .teyvat-atlas--embedded .teyvat-atlas__source { left: 5%; bottom: 19px; }
 .home-scrapbook.home-composed .ms-links { margin-top: var(--home-section-gap); }
 
-@media (max-width: 1179px) {
-  .home-scrapbook.home-composed .ml-journal { grid-template-columns: minmax(0, 1fr); gap: 22px; }
-  .home-scrapbook.home-composed .ml-journal-illustration { width: 180px; justify-self: end; margin-right: 30px; }
-}
 @media (max-width: 899px) {
   .home-scrapbook.home-composed { --home-gutter: 40px; }
   .home-scrapbook.home-composed .teyvat-atlas--embedded .teyvat-atlas__canvas { height: clamp(420px, 74vw, 540px); }
 }
 @media (max-width: 760px) {
   .home-scrapbook.home-composed { --home-gutter: 28px; --home-section-gap: 44px; }
-  .home-scrapbook.home-composed .ml-journal { padding-top: 44px; padding-bottom: 0; }
-  .home-scrapbook.home-composed .ml-journal-paper { padding: 30px 22px 20px; }
-  .home-scrapbook.home-composed .ml-journal .ml-heading-row { gap: 20px; }
-  .home-scrapbook.home-composed .ml-journal .ml-heading h2 { font-size: clamp(32px, 7vw, 42px); }
-  .home-scrapbook.home-composed .ml-journal .ml-clock-card,
-  body[data-home-palette] .home-scrapbook.home-composed .ml-journal .ml-clock-card { flex: auto; padding: 0 0 0 12px; }
-  .home-scrapbook.home-composed .ml-journal .ml-clock-time { font-size: 23px; }
-  .home-scrapbook.home-composed .ml-journal .ml-daily-grid { gap: 30px; margin-top: 30px; }
-  .home-scrapbook.home-composed .ml-journal .ml-mood,
-  body[data-home-palette] .home-scrapbook.home-composed .ml-journal .ml-mood { padding: 26px 18px 30px; transform: none; margin-top: 10px; }
-  .home-scrapbook.home-composed .ml-journal .ml-interests>.corner-sticker-top-left { width: 40px; height: 40px; left: -15px; top: -21px; }
-  .home-scrapbook.home-composed .ml-journal .ml-mood>.corner-sticker-bottom-right { width: 40px; height: 40px; right: -10px; bottom: -13px; }
-  .home-scrapbook.home-composed .ml-journal-illustration { width: 160px; margin-right: 16px; }
   .home-scrapbook.home-composed .ms-section-heading { margin-bottom: 20px; }
   .home-scrapbook.home-composed .teyvat-atlas--embedded .teyvat-atlas__canvas { height: clamp(420px, 90vw, 540px); }
   .home-scrapbook.home-composed .teyvat-atlas--embedded .teyvat-atlas__moon { left: 3%; top: 7%; }
@@ -146,12 +95,11 @@ body[data-home-palette] .home-scrapbook.home-composed .ms-radio .homepage-music 
 @media (min-width: 900px) and (max-width: 1279px) {
   .home-scrapbook.home-composed .ms-media-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 28px; }
   .home-scrapbook.home-composed .ms-photo { grid-column: 1 / -1; }
-  .home-scrapbook.home-composed .ms-photo .hb-slideshow { height: 420px; }
+  .home-scrapbook.home-composed .ms-photo .hb-slide-frame { height: 420px; }
 }
 @media (max-width: 899px) {
   .home-scrapbook.home-composed .ms-media-grid { grid-template-columns: minmax(0, 1fr); gap: 26px; }
-  .home-scrapbook.home-composed .ms-photo { grid-template-rows: auto auto; }
-  .home-scrapbook.home-composed .ms-photo .hb-slideshow { height: clamp(290px, 66vw, 490px); min-height: 0; }
+  .home-scrapbook.home-composed .ms-photo .hb-slide-frame { height: clamp(215px, 66vw, 490px); min-height: 0; }
   .home-scrapbook.home-composed .ms-radio .homepage-music { min-height: 0; }
   .home-scrapbook.home-composed .ms-lyrics { padding-top: 0; }
 }
@@ -160,3 +108,100 @@ body[data-home-palette] .home-scrapbook.home-composed .ms-radio .homepage-music 
   .home-scrapbook.home-composed .ms-radio .hm-transport { gap: 0; }
   .home-scrapbook.home-composed .ms-radio .hm-transport>.music-icon-button { width: 32px; flex-basis: 32px; }
 }
+
+.home-composed .home-below-hero {
+  background: linear-gradient(#f0f7ffe6, #f8faffab 15%, #f5f9ff57 40%, #fff9f690 75%, #f7f6ffad);
+  padding-bottom: clamp(36px, 5vw, 76px);
+}
+.home-composed.home-scrapbook .ms-section-heading h2 { color: #213752; font-weight: 600; }
+.home-composed .ms-kicker {
+  display: inline-flex;
+  align-items: center;
+  color: #425c75;
+  font: 600 11px/1.6 Georgia, serif;
+  letter-spacing: .23em;
+  gap: 12px;
+}
+.home-composed .ms-kicker::before { content: ""; width: 34px; height: 1px; background: currentColor; }
+@media (min-width: 1280px) {
+  .home-composed.home-scrapbook .ms-radio { border-inline: 1px solid #485f7a30; padding-inline: 5px; }
+}
+@media (max-width: 760px) {
+  .home-composed.home-scrapbook .ms-radio { border-block: 1px solid #485f7a33; }
+  .home-composed .ms-margin-note { display: none; }
+  .home-composed.home-scrapbook .ms-photo-meta :is(a,.mk-entry) { font-size: 12px; }
+}
+
+/* The physics layer is portalled to body. Hide it with its controls when
+   returning to the cover without resetting positions or replaying the fall. */
+body:has(.home-composed .home-favorites[data-visible=false]) .murui-interest-rain {
+  visibility: hidden;
+}
+
+/* Keep the playlist scrollable right to the last row on narrow screens. */
+@media (max-width: 760px) {
+  body:has(.homepage-music[data-on-screen] .hm-playlist-toggle[aria-expanded=true]) :is(.home-favorites,.murui-interest-rain) { visibility: hidden; }
+  .home-composed .home-favorites {
+    right: 10px;
+    gap: 0;
+    padding: 2px 4px 2px 12px;
+    width: 170px;
+    border-radius: 25px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .home-composed .home-favorites:has(button:disabled) { display: none; }
+}
+
+
+.ms-photo-label { display: none; }
+.home-composed .ms-photo .hb-photo-controls {
+  display: flex;
+  align-items: center;
+  color: #233e60;
+}
+.hb-photo-controls button {
+  display: grid;
+  place-items: center;
+  background: none;
+  color: inherit;
+  padding: 0;
+  border: 0;
+  width: 40px;
+  height: 44px;
+  border-radius: 50%;
+  cursor: pointer;
+}
+.hb-photo-controls button:hover { background: #fffc; }
+.home-composed .ms-section-heading h2>span { font-size: .86em; }
+.home-composed.home-scrapbook .ms-section-heading h2 { text-shadow: 0 1px 4px #fffa; }
+.home-composed .ms-radio { scroll-margin-top: 24px; }
+@media (max-width: 400px) {
+  .ms-photo-label { display: inline; }
+  .ms-photo-count { display: none; }
+}
+.home-composed .homepage-music .hm-track-text>span:last-child,
+.home-composed .homepage-music .hm-qq-link,
+.home-composed .homepage-music .hm-track-count,
+.home-composed .homepage-music .music-seek>div { font-size: 12px; }
+.home-composed .homepage-music .hm-qq-link { min-height: 32px; padding-block: 6px; }
+.home-composed .homepage-music input[type=range] {
+  min-height: 28px;
+  background-size: 100% 5px;
+  background-repeat: no-repeat;
+  background-position: center;
+}
+.home-composed .homepage-music .hm-playlist-toggle { border-color: #435c7c55; background: #f4f9ff66; }
+.home-composed .ms-radio .hm-play { width: 46px; height: 46px; }
+.home-composed .home-favorites { color: #203f62; border-color: #f8dfadb8; background: linear-gradient(115deg,#f9fbfffa,#fff8eff5); }
+.home-composed .home-favorites .home-favorites__star path:first-child { fill: #cc9254; }
+.home-composed .home-favorites .home-favorites__replay { color: #294a69; }
+/* Once dismissed, leave only the replay affordance at the edge. */
+body:has(.murui-interest-rain[data-motion=dismissed]) .home-composed .home-favorites {
+  width: 48px;
+  height: 48px;
+  justify-content: center;
+  padding: 0;
+  border-radius: 50%;
+}
+body:has(.murui-interest-rain[data-motion=dismissed]) .home-composed .home-favorites :is(h2,.home-favorites__star) { display: none; }

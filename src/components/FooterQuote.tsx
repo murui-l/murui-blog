@@ -24,7 +24,6 @@ export default function FooterQuote() {
   const attribution = [quote.author, quote.source ? `《${quote.source}》` : undefined].filter(Boolean).join(" · ");
   const showAttribution = !quote.id.startsWith("murui-warm-");
   return <section ref={region} className="home-footer__whispers" aria-labelledby="home-footer-whispers">
-    <span className="home-footer__eyebrow" aria-hidden="true">A LITTLE THOUGHT TO KEEP</span>
     <h2 className="home-footer__title" id="home-footer-whispers">每日一言<span aria-hidden="true"> ✧</span></h2>
     <blockquote className={`home-footer__quote${fading ? " is-fading" : ""}`} aria-live="off">
       <div className="home-footer__quote-reserve" aria-hidden="true">

@@ -14,5 +14,6 @@ export default function HomeMapLink({ href, onClick, ...props }: ComponentProps<
     if (window.location.hash !== "#home-teyvat-map") window.history.pushState(null, "", homeTeyvatHref);
     // Repeated clicks on the current hash must still return from the footer.
     map.scrollIntoView({ behavior: "instant", block: "start" });
+    if (event.detail === 0) map.focus({ preventScroll: true });
   }} />;
 }
